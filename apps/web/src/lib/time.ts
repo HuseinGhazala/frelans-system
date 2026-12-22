@@ -1,12 +1,11 @@
 /**
  * أدوات الوقت والمنطقة الزمنية وحساب ساعات العمل.
  * كل الحسابات بتتم على "يوم عمل" حسب المنطقة الزمنية للشركة (افتراضيًا Africa/Cairo) مش حسب UTC.
- * يوم العمل بيبدأ الساعة 2 الفجر (DAY_START_HOUR) مش 12 بالليل: الشغل اللي بعد نص الليل لحد 2
- * بيتحسب على اليوم اللي قبله. مثلًا لو حد اشتغل من 10 بالليل لـ 1:30 الفجر، الوقت كله على نفس اليوم.
+ * يوم العمل بيبدأ الساعة 12 بالليل (DAY_START_HOUR = 0): الجلسة اللي بتعدي نص الليل بتتقسم على اليومين.
  */
 
 /** الساعة (بتوقيت الشركة) اللي بيبدأ فيها يوم العمل وبيخلص فيها اللي قبله */
-export const DAY_START_HOUR = 2;
+export const DAY_START_HOUR = 0;
 
 export type DateKey = string; // "YYYY-MM-DD"
 
@@ -51,7 +50,7 @@ export function calendarDateKey(date: Date, tz: string): DateKey {
   return `${p.year}-${String(p.month).padStart(2, "0")}-${String(p.day).padStart(2, "0")}`;
 }
 
-/** يوم العمل اللي اللحظة دي تبعه: قبل الساعة 2 الفجر = اليوم اللي فات */
+/** يوم العمل اللي اللحظة دي تبعه: قبل DAY_START_HOUR = اليوم اللي فات */
 export function toDateKey(date: Date, tz: string): DateKey {
   const p = zonedParts(date, tz);
   const key = `${p.year}-${String(p.month).padStart(2, "0")}-${String(p.day).padStart(2, "0")}`;
@@ -63,7 +62,7 @@ export function parseDateKey(key: DateKey): { year: number; month: number; day: 
   return { year, month, day };
 }
 
-/** اللحظة اللي بيبدأ فيها يوم العمل (الساعة 2 الفجر) في المنطقة الزمنية */
+/** اللحظة اللي بيبدأ فيها يوم العمل (12 بالليل) في المنطقة الزمنية */
 export function startOfDay(key: DateKey, tz: string): Date {
   const { year, month, day } = parseDateKey(key);
   const naive = Date.UTC(year, month - 1, day, DAY_START_HOUR);
