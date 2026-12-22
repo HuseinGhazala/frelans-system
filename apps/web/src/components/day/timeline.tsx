@@ -19,7 +19,7 @@ const LEGEND: [Segment["kind"], string][] = [
 export function Timeline({ dayStart, segments, tz }: { dayStart: number; segments: Segment[]; tz: string }) {
   const HOUR = 3_600_000;
   // نعرض من ساعة قبل أول نشاط لساعة بعد آخره (8 ص - 6 م على الأقل).
-  // الساعات هنا من بداية يوم العمل (2 الفجر)، فـ 8 ص = الساعة رقم 6
+  // الساعات هنا من بداية يوم العمل (DAY_START_HOUR)
   const hourOf = (t: number) => (t - dayStart) / HOUR;
   const am8 = 8 - DAY_START_HOUR;
   const pm6 = 18 - DAY_START_HOUR;
